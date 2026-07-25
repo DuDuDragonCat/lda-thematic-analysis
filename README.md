@@ -249,6 +249,9 @@ CKIP（中研院中文斷詞系統）使用 BERT 深度學習模型進行繁體�
 **Q：模型下載很慢或失敗怎麼辦？**
 需要穩定的網路連線並能連接 HuggingFace。若速度緩慢可嘗試使用 VPN 或等待後重試。中途失敗可以重新按「開始下載」繼續。
 
+**Q：模型下載卡住不動（無錯誤訊息、無進度）怎麼辦？**
+自 v1.2.1 起已預設關閉 `hf_xet` 加速下載後端（該後端在不穩定網路或 Windows 環境下有已知 hang 住問題），並將 `snapshot_download` 平行下載數限制為 1，改善此問題。若仍卡住，請確認防火牆/代理未阻擋連線，並嘗試重新按「開始下載」。
+
 **Q：步驟 2「執行斷詞」按鈕是灰色的？**
 需確認三個條件都滿足：① 模型已成功載入（狀態顯示綠色「已載入」）② 已選擇輸入資料夾 ③ 已選擇輸出資料夾。
 
@@ -274,6 +277,19 @@ CKIP（中研院中文斷詞系統）使用 BERT 深度學習模型進行繁體�
 ---
 
 ## 版本記錄
+
+### v1.2.1 — 2026-07-25（穩定性修正）
+
+修正步驟 1 模型下載在不穩定網路或 Windows 環境下偶發卡住（hang）、無錯誤訊息也無進度的問題。
+
+#### 問題原因
+
+huggingface_hub 若偵測到 `hf_xet`（Rust 加速下載後端）已安裝，會自動改用該後端下載。`hf_xet` 在不穩定網路或 Windows 環境下有已知 hang 問題（[huggingface/xet-core#446](https://github.com/huggingface/xet-core/issues/446)）。
+
+#### 修正內容
+
+- 於 `workers/download_worker.py` 模組載入時設定環境變數 `HF_HUB_DISABLE_XET=1`，強制退回標準 HTTP 下載後端
+- `snapshot_download` 加入 `max_workers=1`，限制平行連線數以提升下載穩定性
 
 ### v1.2.0 — 2026-07-15（對齊 R topicmodels / ldatuning）
 
