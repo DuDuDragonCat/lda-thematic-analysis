@@ -7,6 +7,10 @@ import re
 import sys
 import threading
 
+# hf_xet（Rust 加速下載後端）在不穩定網路/Windows 環境下有已知 hang 問題
+# （https://github.com/huggingface/xet-core/issues/446），故強制退回標準 HTTP 下載。
+os.environ.setdefault('HF_HUB_DISABLE_XET', '1')
+
 # 模組層級 import：在 splash 啟動期間（主執行緒）載入，
 # 避免在背景執行緒 lazy import 時觸發 multiprocessing spawn，
 # 進而重新執行 main.py 並開啟多餘的 splash 視窗。
@@ -71,7 +75,7 @@ def download_all_worker(base_dir: str, on_append, on_overwrite, on_done, on_erro
         for repo_id, folder_name in MODELS:
             save_dir = os.path.join(base_dir, folder_name)
             on_append(f'=== 下載：{repo_id} ===')
-            snapshot_download(repo_id=repo_id, local_dir=save_dir)
+            snapshot_download(repo_id=repo_id, local_dir=save_dir, max_workers=1)
             on_append(f'完成：{save_dir}')
 
         on_done(base_dir)
