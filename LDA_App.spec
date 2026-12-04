@@ -27,6 +27,9 @@ if CTK_PATH:
 datas += collect_data_files('ckip_transformers')
 datas += collect_data_files('matplotlib')   # 字型、style 等執行期資源
 
+# 授權文件（GPL-3.0 散布時須隨附授權條款與第三方授權聲明）
+datas += [('LICENSE', '.'), ('THIRD_PARTY_LICENSES.md', '.')]
+
 # tomotopy SIMD 原生擴充模組（在 site-packages 根目錄，需明確加入）
 _tp_binaries = []
 if IS_WIN:

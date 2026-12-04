@@ -346,6 +346,20 @@ Griffiths 2004 採用調和平均數估計法，計算過程需對「語料庫�
 
 ---
 
+## 授權
+
+本專案以 **[GNU General Public License v3.0（GPL-3.0）](LICENSE)** 釋出，免費提供學術與研究使用。
+
+- **為何採用 GPL-3.0**：本工具使用 [CKIP Transformers](https://github.com/ckiplab/ckip-transformers) 及其斷詞／詞性標記模型（`ckiplab/bert-base-chinese-ws`、`ckiplab/bert-base-chinese-pos`），兩者皆以 GPL-3.0 授權，因此本專案依其規定採用相同授權。
+- **您可以**：自由使用、研究、修改及再散布本程式（包含預編譯執行檔）。
+- **再散布時須**：以 GPL-3.0 釋出、保留版權與授權聲明，並提供（或附上取得方式的）對應原始碼。
+- **原始碼**：每個預編譯版本皆對應本 repo 中同版號的 tag。
+- **第三方套件**：所用套件之授權（皆與 GPL-3.0 相容）列於 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)；執行檔內亦隨附 `LICENSE` 與 `THIRD_PARTY_LICENSES.md`。
+
+本程式不附任何擔保（詳見 GPL-3.0 第 15、16 條）。
+
+---
+
 ## 引用
 
 若您使用本工具於研究中，請引用原始論文：
