@@ -15,3 +15,5 @@ data/
 *.pdf
 *.pptx
 lda_app_state.json
+# slides (local only)
+slides/

@@ -1,9 +1,10 @@
 # LDA_App.spec — PyInstaller 打包設定（支援 macOS / Windows，onefile 模式）
 # 使用方式：
-#   uv run python -m PyInstaller LDA_App.spec
+#   macOS：  uv run python -m PyInstaller LDA_App.spec --distpath dist/macos --workpath build/macos
+#   Windows：uv run python -m PyInstaller LDA_App.spec --distpath dist/windows --workpath build/windows
 #
-# macOS 產出：dist/LDA分析工具.app  （單一 .app bundle，無額外資料夾）
-# Windows 產出：dist/LDA分析工具.exe （單一執行檔）
+# macOS 產出：dist/macos/LDA分析工具.app
+# Windows 產出：dist/windows/LDA分析工具.exe （單一執行檔）
 
 import sys
 import os
@@ -12,6 +13,11 @@ from PyInstaller.utils.hooks import collect_data_files
 
 IS_MAC = sys.platform == 'darwin'
 IS_WIN = sys.platform == 'win32'
+
+# 版本號：從 pyproject.toml 讀取，避免與專案版本不一致
+import tomllib
+with open(os.path.join(SPECPATH, 'pyproject.toml'), 'rb') as _f:
+    APP_VERSION = tomllib.load(_f)['project']['version']
 
 # ── customtkinter 資源路徑 ────────────────────────────────────────────────────
 try:
@@ -27,8 +33,16 @@ if CTK_PATH:
 datas += collect_data_files('ckip_transformers')
 datas += collect_data_files('matplotlib')   # 字型、style 等執行期資源
 
-# 授權文件（GPL-3.0 散布時須隨附授權條款與第三方授權聲明）
-datas += [('LICENSE', '.'), ('THIRD_PARTY_LICENSES.md', '.')]
+# 授權文件：本專案 LICENSE + 自動收集所有已安裝套件 .dist-info 內附的授權檔
+# 打包後位於 third_party_licenses/<套件名稱>/
+from importlib.metadata import distributions
+datas += [('LICENSE', '.')]
+for _dist in distributions():
+    _name = _dist.metadata['Name']
+    for _f in _dist.files or []:
+        if '.dist-info' in str(_f) and any(k in _f.name.upper() for k in ('LICEN', 'COPYING', 'NOTICE')):
+            # 保留 .dist-info 內的子資料夾結構，避免同名授權檔（如 numpy 多個 LICENSE.md）互相覆蓋
+            datas += [(str(_f.locate()), os.path.join('third_party_licenses', _name, *_f.parts[1:-1]))]
 
 # tomotopy SIMD 原生擴充模組（在 site-packages 根目錄，需明確加入）
 _tp_binaries = []
@@ -140,6 +154,7 @@ if IS_MAC:
         bundle_identifier='com.lda.gui',
         info_plist={
             'NSHighResolutionCapable': True,
-            'CFBundleShortVersionString': '1.0.0',
+            'CFBundleShortVersionString': APP_VERSION,
+            'CFBundleVersion': APP_VERSION,
         },
     )

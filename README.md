@@ -79,6 +79,28 @@ uv run main.py
 python main.py
 ```
 
+### 自行打包執行檔
+
+先安裝依賴：
+
+```bash
+uv sync
+```
+
+再依平台執行（輸出與暫存檔依平台分開存放）：
+
+```bash
+# macOS → dist/macos/LDA分析工具.app
+uv run python -m PyInstaller LDA_App.spec --distpath dist/macos --workpath build/macos
+
+# Windows → dist/windows/LDA分析工具.exe
+uv run python -m PyInstaller LDA_App.spec --distpath dist/windows --workpath build/windows
+```
+
+- PyInstaller 無法跨平台編譯，需分別在 macOS 與 Windows 上各自打包
+- 版本號自動讀取 `pyproject.toml` 的 `version`，發布新版時只需修改該處
+- 打包時會自動將 `LICENSE` 與所有套件的授權檔收入執行檔（`third_party_licenses/` 資料夾）
+
 ---
 
 ## 資料格式要求
@@ -278,6 +300,15 @@ CKIP（中研院中文斷詞系統）使用 BERT 深度學習模型進行繁體�
 
 ## 版本記錄
 
+### v1.2.2 — 2026-12-07（授權說明與打包設定）
+
+程式功能與 v1.2.1 相同，本版主要釐清授權並調整打包流程。
+
+- 新增「授權」章節：本專案因使用 CKIP（GPL-3.0）採 GPL-3.0-only 授權，其餘第三方套件授權皆相容
+- 執行檔內自動附上 `LICENSE` 及各相依套件的授權檔（`third_party_licenses/`），取代手動維護的 `THIRD_PARTY_LICENSES.md`
+- 新增「自行打包執行檔」說明；macOS 與 Windows 分別輸出至 `dist/macos`、`dist/windows`
+- 版本號改由 `pyproject.toml` 統一讀取
+
 ### v1.2.1 — 2026-07-25（穩定性修正）
 
 修正步驟 1 模型下載在不穩定網路或 Windows 環境下偶發卡住（hang）、無錯誤訊息也無進度的問題。
@@ -354,7 +385,7 @@ Griffiths 2004 採用調和平均數估計法，計算過程需對「語料庫�
 - **您可以**：自由使用、研究、修改及再散布本程式（包含預編譯執行檔）。
 - **再散布時須**：以 GPL-3.0 釋出、保留版權與授權聲明，並提供（或附上取得方式的）對應原始碼。
 - **原始碼**：每個預編譯版本皆對應本 repo 中同版號的 tag。
-- **第三方套件**：所用套件之授權（皆與 GPL-3.0 相容）列於 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)；執行檔內亦隨附 `LICENSE` 與 `THIRD_PARTY_LICENSES.md`。
+- **第三方套件**：所用套件（PyTorch、Transformers、tomotopy、pandas、matplotlib 等）皆為 MIT、BSD、Apache-2.0 等與 GPL-3.0 相容之授權，依其各自條款使用。預編譯執行檔內附 `LICENSE`，以及各套件授權全文（位於 `third_party_licenses/` 資料夾）。
 
 本程式不附任何擔保（詳見 GPL-3.0 第 15、16 條）。
 
